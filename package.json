@@ -9,7 +9,10 @@
     "start": "node src/server.js",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
-    "prisma:studio": "prisma studio"
+    "prisma:studio": "prisma studio",
+    "db:deploy": "node --disable-warning=ExperimentalWarning scripts/migrate.js",
+    "admin:create": "node scripts/criar-admin.js",
+    "test": "node --test"
   },
   "dependencies": {
     "@prisma/client": "^6.16.3",

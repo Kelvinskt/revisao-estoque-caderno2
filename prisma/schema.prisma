@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
@@ -12,8 +12,10 @@ model Produto {
   nome          String
   quantidade    Int
   limiteMinimo  Int            @map("limite_minimo")
+  criadoEm      DateTime       @default(now()) @map("criado_em")
   movimentacoes Movimentacao[]
 
+  @@index([criadoEm, id])
   @@map("produto")
 }
 
@@ -24,7 +26,32 @@ model Movimentacao {
   dataMovimentacao DateTime @default(now()) @map("data_movimentacao")
   produtoId        Int      @map("produto_id")
   produto          Produto  @relation(fields: [produtoId], references: [id], onDelete: Restrict)
+  usuarioId        Int?     @map("usuario_id")
+  responsavel      Usuario? @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
 
   @@index([produtoId])
+  @@index([usuarioId])
   @@map("movimentacao")
+}
+
+model Usuario {
+  id            Int            @id @default(autoincrement())
+  nome          String
+  email         String         @unique
+  senhaHash     String         @map("senha_hash")
+  perfil        String
+  sessoes       Sessao[]
+  movimentacoes Movimentacao[]
+
+  @@map("usuario")
+}
+
+model Sessao {
+  tokenHash String   @id @map("token_hash")
+  expiraEm  DateTime @map("expira_em")
+  usuarioId Int      @map("usuario_id")
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+  @@map("sessao")
 }
