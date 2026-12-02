@@ -1,0 +1,11 @@
+{
+  "produto": "Detergente",
+  "saldoInicial": 5,
+  "quantidadeSolicitada": 2,
+  "http": 201,
+  "saldoFinal": 3,
+  "saidasRegistradas": 1,
+  "responsavelRegistrado": "Operadora de teste",
+  "dataHoraRegistrada": "2026-12-02T14:01:48.192Z",
+  "mensagem": "Saída registrada."
+}

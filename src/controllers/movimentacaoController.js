@@ -1,16 +1,14 @@
-import * as movimentacaoService from '../movimentacaoService.js';
+import * as movimentos from '../movimentacaoService.js';
+import { inteiro } from '../services/validacao.js';
 
-export async function movimentar(req, res, next) {
-  try { res.status(201).json(await movimentacaoService.movimentar(req.body)); }
-  catch (erro) { next(erro); }
+export async function movimentar(req, res) {
+  res.status(201).json(await movimentos.movimentar(req.body ?? {}, req.sessao.usuario.id));
 }
 
-export async function listar(req, res, next) {
-  try { res.json(await movimentacaoService.listar()); }
-  catch (erro) { next(erro); }
+export async function listar(req, res) {
+  res.json(await movimentos.listar());
 }
 
-export async function listarPorProduto(req, res, next) {
-  try { res.json(await movimentacaoService.listarPorProduto(Number(req.params.produtoId))); }
-  catch (erro) { next(erro); }
+export async function listarPorProduto(req, res) {
+  res.json(await movimentos.listar(inteiro(req.params.produtoId, 'Produto')));
 }

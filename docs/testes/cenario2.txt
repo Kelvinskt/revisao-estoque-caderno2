@@ -1,0 +1,11 @@
+{
+  "produto": "Sabonete",
+  "saldoInicial": 5,
+  "quantidadeSolicitada": 5,
+  "http": 201,
+  "saldoFinal": 0,
+  "saidasRegistradas": 1,
+  "responsavelRegistrado": "Operadora de teste",
+  "dataHoraRegistrada": "2026-12-02T14:01:48.181Z",
+  "mensagem": "Saída registrada."
+}

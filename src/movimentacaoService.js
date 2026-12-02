@@ -1,55 +1,46 @@
 import prisma from './lib/prisma.js';
+import { camposUsuario } from './services/auth.js';
+import { HttpError } from './services/erros.js';
+import { MAX_INT, inteiro } from './services/validacao.js';
 
-export async function movimentar(dto) {
-  const produtoId = Number(dto.produtoId);
+const incluir = { produto: true, responsavel: { select: camposUsuario } };
+
+export async function movimentar(dto, usuarioId) {
+  const produtoId = inteiro(dto.produtoId, 'Produto');
+  const quantidade = inteiro(dto.quantidade, 'Quantidade');
   const tipo = String(dto.tipo ?? '').toUpperCase();
-  const quantidade = Number(dto.quantidade);
-
-  if (!Number.isInteger(produtoId) || produtoId <= 0) {
-    throw new Error('produtoId inválido');
-  }
-  if (!Number.isInteger(quantidade) || quantidade <= 0) {
-    throw new Error('Quantidade deve ser um número inteiro maior que zero');
-  }
   if (!['ENTRADA', 'SAIDA'].includes(tipo)) {
-    throw new Error('Tipo de movimentação inválido. Use ENTRADA ou SAIDA');
+    throw new HttpError(400, 'Use ENTRADA ou SAIDA para o tipo.');
   }
+  const saida = tipo === 'SAIDA';
 
   return prisma.$transaction(async (tx) => {
-    const produto = await tx.produto.findUnique({ where: { id: produtoId } });
-    if (!produto) throw new Error('Produto não encontrado');
-
-    if (tipo === 'SAIDA' && produto.quantidade < quantidade) {
-      throw new Error('Estoque insuficiente');
+    const condicao = saida ? { gte: quantidade } : { lte: MAX_INT - quantidade };
+    const alteracao = saida ? { decrement: quantidade } : { increment: quantidade };
+    const { count } = await tx.produto.updateMany({
+      where: { id: produtoId, quantidade: condicao },
+      data: { quantidade: alteracao },
+    });
+    if (count === 0) {
+      const atual = await tx.produto.findUnique({ where: { id: produtoId } });
+      if (!atual) throw new HttpError(404, 'Produto não encontrado.');
+      if (saida) {
+        throw new HttpError(409, 'Saída não permitida: estoque insuficiente. Disponível: ' +
+          atual.quantidade + '. Solicitado: ' + quantidade + '.');
+      }
+      throw new HttpError(409, 'O saldo ultrapassaria o limite suportado.');
     }
-
-    const novaQuantidade = tipo === 'ENTRADA'
-      ? produto.quantidade + quantidade
-      : produto.quantidade - quantidade;
-
-    const produtoAtualizado = await tx.produto.update({
-      where: { id: produtoId },
-      data: { quantidade: novaQuantidade }
-    });
-
     return tx.movimentacao.create({
-      data: { tipo, quantidade, produtoId },
-      include: { produto: true }
+      data: { tipo, quantidade, produtoId, usuarioId },
+      include: incluir,
     });
   });
 }
 
-export async function listar() {
+export async function listar(produtoId) {
   return prisma.movimentacao.findMany({
-    include: { produto: true },
-    orderBy: { id: 'asc' }
-  });
-}
-
-export async function listarPorProduto(produtoId) {
-  return prisma.movimentacao.findMany({
-    where: { produtoId },
-    include: { produto: true },
-    orderBy: { id: 'asc' }
+    where: produtoId === undefined ? undefined : { produtoId },
+    include: incluir,
+    orderBy: [{ dataMovimentacao: 'desc' }, { id: 'desc' }],
   });
 }

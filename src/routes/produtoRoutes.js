@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import * as controller from './produtoController.js';
+import * as controller from '../controllers/produtoController.js';
+import { exigirAdministrador } from '../middlewares/autorizacao.js';
 
 const router = Router();
 
@@ -9,6 +10,6 @@ router.post('/', controller.cadastrar);
 router.get('/', controller.listar);
 router.get('/:id', controller.buscarPorId);
 router.put('/:id', controller.atualizar);
-router.delete('/:id', controller.deletar);
+router.delete('/:id', exigirAdministrador, controller.deletar);
 
 export default router;

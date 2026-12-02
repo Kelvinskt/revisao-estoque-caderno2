@@ -1,0 +1,11 @@
+{
+  "produto": "Luva",
+  "saldoInicial": 5,
+  "quantidadeSolicitada": 6,
+  "http": 409,
+  "saldoFinal": 5,
+  "saidasRegistradas": 0,
+  "responsavelRegistrado": null,
+  "dataHoraRegistrada": null,
+  "mensagem": "Saída não permitida: estoque insuficiente. Disponível: 5. Solicitado: 6."
+}
